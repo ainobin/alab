@@ -1,21 +1,16 @@
-# ===== WINDOWS (VS Code terminal, Command Prompt) =====
-python -m venv .venv
-.venv\Scripts\activate.bat
-python -m pip install --upgrade pip
-python -m pip install nltk
-python -m pip install gTTS
-python -m pip install SpeechRecognition
-python -c "import nltk; [nltk.download(p) for p in ['punkt_tab','stopwords','wordnet','omw-1.4','averaged_perceptron_tagger_eng','cmudict']]"
-winget install Gyan.FFmpeg
+# NLP lab exercises — Python package dependencies
+#
+# Install with:
+#   python -m pip install -r requirements.txt
+#
+# System dependency (not installable via pip):
+#   ffmpeg — required by 10_speech_recognition.py
+#     macOS:  brew install ffmpeg
+#     Debian: sudo apt install ffmpeg
+#
+# NLTK data (downloaded once after installing packages):
+#   python -m nltk.downloader punkt punkt_tab stopwords wordnet omw-1.4 averaged_perceptron_tagger averaged_perceptron_tagger_eng cmudict
 
-# ===== LINUX =====
-python3 -m venv .venv
-source .venv/bin/activate
-pip install nltk
-pip install gTTS
-pip install SpeechRecognition
-sudo apt install ffmpeg
-sudo rm -rf ~/nltk_data
-mkdir -p ~/nltk_data
-chmod 700 ~/nltk_data
-python -c "import nltk; [nltk.download(p) for p in ['punkt_tab','stopwords','wordnet','omw-1.4','averaged_perceptron_tagger_eng','cmudict']]"
+nltk==3.10.4
+gTTS==2.5.4
+SpeechRecognition==3.18.0
