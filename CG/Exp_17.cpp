@@ -1,8 +1,15 @@
+
 #include <bits/stdc++.h>
 #include <graphics.h>
 using namespace std;
 
 const int W = 900, H = 700;
+
+struct Edge {
+    int ymax;
+    double x;
+    double dx;
+};
 
 int main() {
     int n, x[20], y[20];
@@ -16,80 +23,112 @@ int main() {
     }
 
     cout << "Enter vertices (x y):\n";
-    for (int i = 0; i < n; i++) {
+
+    for (int i = 0; i < n; i++)
         cin >> x[i] >> y[i];
+
+    // Build Edge Table
+    vector<Edge> ET[H];
+
+    int minY = H, maxY = 0;
+
+    for (int i = 0; i < n; i++) {
+
+        int j = (i + 1) % n;
+
+        int x1 = 450 + x[i];
+        int y1 = 350 - y[i];
+
+        int x2 = 450 + x[j];
+        int y2 = 350 - y[j];
+
+        if (y1 == y2)
+            continue;
+
+        if (y1 > y2) {
+            swap(x1, x2);
+            swap(y1, y2);
+        }
+
+        if (y1 < 0 || y2 >= H)
+            continue;
+
+        Edge e;
+
+        e.ymax = y2;
+        e.x = x1;
+        e.dx = (double)(x2 - x1) / (y2 - y1);
+
+        ET[y1].push_back(e);
+
+        minY = min(minY, y1);
+        maxY = max(maxY, y2);
     }
 
     initwindow(W, H, "Scan Line Polygon Filling");
 
-    // Draw axes
+    // Draw coordinate axes
     setcolor(DARKGRAY);
     line(0, 350, 900, 350);
     line(450, 0, 450, 700);
 
-    // Find minimum and maximum Y
-    int minY = 700, maxY = 0;
+    // Active Edge Table
+    vector<Edge> AET;
 
-    for (int i = 0; i < n; i++) {
-        int Y = 350 - y[i];
-
-        if (Y < minY) minY = Y;
-        if (Y > maxY) maxY = Y;
-
-        // Show calculated vertices
-        setcolor(WHITE);
-        circle(450 + x[i], Y, 3);
-    }
-
-    // Scan Line Filling
+    // Scan line filling
     for (int py = minY; py < maxY; py++) {
-        double inter[40];
-        int count = 0;
 
-        for (int i = 0; i < n; i++) {
-            int j = (i + 1) % n;
+        // Add edges from ET to AET
+        for (Edge e : ET[py])
+            AET.push_back(e);
 
-            double x1 = 450 + x[i];
-            double y1 = 350 - y[i];
-            double x2 = 450 + x[j];
-            double y2 = 350 - y[j];
+        // Remove expired edges
+        AET.erase(
+            remove_if(AET.begin(), AET.end(),
+                [py](Edge e) {
+                    return py >= e.ymax;
+                }),
+            AET.end()
+        );
 
-            // Ignore horizontal edges
-            if (y1 == y2) continue;
-
-            // Calculate intersection point
-            if (py >= min(y1, y2) && py < max(y1, y2)) {
-                double X = x1 + (py - y1) * (x2 - x1) / (y2 - y1);
-
-                inter[count++] = X;
+        // Sort AET by X intersection
+        sort(AET.begin(), AET.end(),
+            [](Edge a, Edge b) {
+                return a.x < b.x;
             }
-        }
-
-        sort(inter, inter + count);
+        );
 
         // Fill between intersection pairs
         setcolor(LIGHTBLUE);
 
-        for (int i = 0; i + 1 < count; i += 2) {
-            int x1 = ceil(inter[i]);
-            int x2 = floor(inter[i + 1]);
+        for (int i = 0; i + 1 < AET.size(); i += 2) {
+
+            int x1 = (int)ceil(AET[i].x);
+            int x2 = (int)floor(AET[i + 1].x);
 
             for (int px = x1; px <= x2; px++)
                 putpixel(px, py, LIGHTBLUE);
         }
+
+        // Update X intersection for next scan line
+        for (Edge &e : AET)
+            e.x += e.dx;
     }
 
     // Draw polygon boundary
     setcolor(WHITE);
 
     for (int i = 0; i < n; i++) {
+
         int j = (i + 1) % n;
 
-        line(450 + x[i], 350 - y[i],
-             450 + x[j], 350 - y[j]);
+        line(
+            450 + x[i], 350 - y[i],
+            450 + x[j], 350 - y[j]
+        );
     }
 
-    cout << "\nScan Line filling completed.";
+    cout << "\nScan Line Polygon Filling Completed.";
 
     getch();
     closegraph();
